@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Cartographer Test Harness</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 40px;
+      max-width: 600px;
+      margin: 40px auto;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      border: 1px solid #1e293b;
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p {
+      color: #94a3b8;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    button {
+      background: #4f46e5;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #4338ca;
+    }
+    button.secondary {
+      background: #334155;
+    }
+    button.secondary:hover {
+      background: #1e293b;
+    }
+    .log-box {
+      background: #020617;
+      padding: 12px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 12px;
+      color: #38bdf8;
+      margin-top: 20px;
+      min-height: 50px;
+      border: 1px solid #1e293b;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <h1>API Cartographer Test Harness</h1>
+  <p>Use this page to test the functionality of your new API Cartographer browser extension.</p>
+  
+  <p><strong>Instructions:</strong></p>
+  <ol>
+    <li>Load the extension folder in <code>chrome://extensions</code> using "Load unpacked".</li>
+    <li>Open DevTools (F12) on this page.</li>
+    <li>Select the <strong>API Cartographer</strong> tab in DevTools.</li>
+    <li>Click the buttons below to trigger dynamic requests or test endpoints.</li>
+  </ol>
+
+  <div class="button-group">
+    <button id="btn-fetch-posts">Trigger API Fetch (Posts)</button>
+    <button id="btn-fetch-users" class="secondary">Trigger API Fetch (Users)</button>
+  </div>
+
+  <div class="log-box" id="log-console">Logs will appear here...</div>
+
+  <!-- Simulated Static Script with Mock Routes inside strings for Crawler testing -->
+  <script>
+    // Mock routes embedded statically inside code for scanning testing:
+    const loginUrl = "/api/v1/auth/login";
+    const paymentUrl = "/api/v2/payment/checkout";
+    const deleteProfileUrl = "/api/v1/users/delete";
+
+    document.getElementById('btn-fetch-posts').addEventListener('click', () => {
+      document.getElementById('log-console').textContent = "Fetching posts from JSONPlaceholder...";
+      fetch('https://jsonplaceholder.typicode.com/posts/1')
+        .then(r => r.json())
+        .then(data => {
+          document.getElementById('log-console').textContent = JSON.stringify(data);
+        })
+        .catch(err => {
+          document.getElementById('log-console').textContent = "Error: " + err;
+        });
+    });
+
+    document.getElementById('btn-fetch-users').addEventListener('click', () => {
+      document.getElementById('log-console').textContent = "Fetching users from JSONPlaceholder...";
+      fetch('https://jsonplaceholder.typicode.com/users/2')
+        .then(r => r.json())
+        .then(data => {
+          document.getElementById('log-console').textContent = JSON.stringify(data);
+        })
+        .catch(err => {
+          document.getElementById('log-console').textContent = "Error: " + err;
+        });
+    });
+  </script>
+</body>
+</html>

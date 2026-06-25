@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Cartographer Dashboard</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body class="dark-theme">
+  <!-- Main Grid Layout -->
+  <div id="app-container">
+    
+    <!-- Top Nav Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <div class="glow-dot active"></div>
+        <h1>API Cartographer</h1>
+        <span class="badge status-badge">Active Sniffer</span>
+      </div>
+      <div class="action-bar">
+        <button id="btn-scan-static" class="btn secondary">Scan Page Source</button>
+        <div class="file-input-wrapper">
+          <button class="btn secondary">Load Swagger Schema</button>
+          <input type="file" id="input-swagger-file" accept=".json,.yaml,.yml">
+        </div>
+        <span id="swagger-status-text" class="status-msg">No spec loaded</span>
+        <button id="btn-clear-logs" class="btn danger">Clear Logs</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left Sidebar: API Routes Catalogue -->
+      <aside class="sidebar">
+        <div class="search-box">
+          <input type="text" id="route-search" placeholder="Filter endpoints...">
+        </div>
+        
+        <div class="section-title">Mapped API Routes</div>
+        <div class="catalogue-container">
+          <div id="endpoint-list-dynamic" class="route-group">
+            <div class="group-title">Dynamic Endpoints (Captured)</div>
+            <ul id="dynamic-list" class="route-ul">
+              <!-- Dynamically populated -->
+              <li class="empty-list-msg">No traffic captured yet. Perform actions on the page.</li>
+            </ul>
+          </div>
+          
+          <div id="endpoint-list-static" class="route-group">
+            <div class="group-title">Static Endpoints (Source Code)</div>
+            <ul id="static-list" class="route-ul">
+              <!-- Dynamically populated -->
+              <li class="empty-list-msg">Click 'Scan Page Source' to crawl.</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Panel: Tabs & Graphs -->
+      <main class="main-content">
+        <!-- Tab Navigation Bar -->
+        <nav class="tab-nav">
+          <button class="tab-btn active" data-tab="tab-visual-map">Visual Graph</button>
+          <button class="tab-btn" data-tab="tab-playground">Playground (Postman)</button>
+          <button class="tab-btn" data-tab="tab-audits">
+            Audits & Drift 
+            <span id="audit-badge" class="badge danger-badge hidden">0</span>
+          </button>
+          <button class="tab-btn" data-tab="tab-export">OpenAPI Export</button>
+        </nav>
+
+        <!-- Tab Content Areas -->
+        <div class="tab-panes">
+          
+          <!-- TAB 1: Visual Map -->
+          <section id="tab-visual-map" class="tab-pane active">
+            <div class="map-controls">
+              <button id="btn-zoom-in" class="btn icon-btn">+</button>
+              <button id="btn-zoom-out" class="btn icon-btn">-</button>
+              <button id="btn-zoom-fit" class="btn secondary">Fit Screen</button>
+            </div>
+            <div class="graph-canvas-container">
+              <svg id="visual-graph-svg" width="100%" height="100%">
+                <!-- Graph nodes and links dynamically rendered -->
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="24" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--color-text-dim)" />
+                  </marker>
+                </defs>
+                <g id="graph-group"></g>
+              </svg>
+            </div>
+          </section>
+
+          <!-- TAB 2: REST Playground -->
+          <section id="tab-playground" class="tab-pane">
+            <div class="playground-layout">
+              <div class="playground-form">
+                
+                <div class="input-row inline">
+                  <select id="play-method" class="custom-select">
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="PUT">PUT</option>
+                    <option value="DELETE">DELETE</option>
+                    <option value="PATCH">PATCH</option>
+                  </select>
+                  <input type="text" id="play-url" placeholder="https://api.example.com/v1/resource" class="flex-input">
+                  <button id="btn-play-send" class="btn primary">Send</button>
+                </div>
+
+                <div class="sub-tabs-container">
+                  <div class="sub-tab-headers">
+                    <button class="sub-tab-btn active" data-subtab="play-headers">Headers</button>
+                    <button class="sub-tab-btn" data-subtab="play-params">Query Params</button>
+                    <button class="sub-tab-btn" data-subtab="play-body">Body</button>
+                  </div>
+                  
+                  <div class="sub-tab-panes">
+                    <!-- Subtab: Headers -->
+                    <div id="play-headers" class="sub-tab-pane active">
+                      <div class="header-helper-msg">Active tab authentication credentials will be automatically attached if present.</div>
+                      <table id="play-headers-table" class="kv-table">
+                        <thead>
+                          <tr><th>Key</th><th>Value</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                          <!-- Dynamic KV rows -->
+                        </tbody>
+                      </table>
+                      <button id="btn-add-header" class="btn secondary btn-sm">+ Add Header</button>
+                    </div>
+
+                    <!-- Subtab: Query Params -->
+                    <div id="play-params" class="sub-tab-pane">
+                      <table id="play-params-table" class="kv-table">
+                        <thead>
+                          <tr><th>Key</th><th>Value</th><th></th></tr>
+                        </thead>
+                        <tbody>
+                          <!-- Dynamic KV rows -->
+                        </tbody>
+                      </table>
+                      <button id="btn-add-param" class="btn secondary btn-sm">+ Add Parameter</button>
+                    </div>
+
+                    <!-- Subtab: Body -->
+                    <div id="play-body" class="sub-tab-pane">
+                      <textarea id="play-body-content" placeholder='{ "key": "value" }' class="code-textarea"></textarea>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Response Panel -->
+              <div class="playground-response">
+                <div class="response-header">
+                  <h3>Response</h3>
+                  <span id="response-status" class="badge">--</span>
+                </div>
+                <div id="response-meta" class="response-meta-text">Ready. Select an endpoint or input a URL to send a test request.</div>
+                <pre id="response-body-pre" class="code-display"><code>No response payload captured.</code></pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: Audits & Drift Logs -->
+          <section id="tab-audits" class="tab-pane">
+            <div class="audits-layout">
+              <div class="audit-card">
+                <h3>Schema Drift Detection</h3>
+                <p class="description">Upload a Swagger/OpenAPI JSON specification in the header to compare live network payloads against defined schemas.</p>
+                <div class="audit-list" id="drift-alerts-container">
+                  <div class="audit-empty-msg">No schema validation issues detected. Load a Swagger spec above to initiate audit audits.</div>
+                </div>
+              </div>
+
+              <div class="audit-card">
+                <h3>Privacy & Leak Inspections</h3>
+                <p class="description">Background security engine checks endpoint responses for accidental sensitive resource disclosures (like credentials or excessive user profiles).</p>
+                <div class="audit-list" id="security-alerts-container">
+                  <div class="audit-empty-msg">No sensitive leaks detected. Browsing active tabs will audit traffic continuously.</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 4: OpenAPI Export -->
+          <section id="tab-export" class="tab-pane">
+            <div class="export-layout">
+              <div class="export-toolbar">
+                <button id="btn-export-copy" class="btn primary">Copy Spec</button>
+                <button id="btn-export-download" class="btn secondary">Download yaml</button>
+                <span class="status-msg">Generated dynamically from both static and dynamic scans.</span>
+              </div>
+              <textarea id="export-textarea" class="code-textarea flex-grow-textarea" readonly></textarea>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+      <!-- Right Panel: Endpoint Detail & Code Generator -->
+      <aside class="right-panel">
+        <div id="detail-panel-empty" class="panel-empty-state">
+          Select an endpoint from the left catalogue to view details, parameters, client code libraries, and mocks.
+        </div>
+        
+        <div id="detail-panel-content" class="panel-details hidden">
+          <div class="detail-header">
+            <span id="detail-method" class="badge">GET</span>
+            <h2 id="detail-path">/api/v1/resource</h2>
+          </div>
+          
+          <div class="detail-section">
+            <h4>Endpoint Metadata</h4>
+            <div class="meta-row"><strong>Origin:</strong> <span id="detail-origin">Dynamic Capture</span></div>
+            <div class="meta-row"><strong>First Seen:</strong> <span id="detail-time">N/A</span></div>
+          </div>
+
+          <div class="detail-section">
+            <h4>Auto-Generated SDK Integrations</h4>
+            <div class="sub-tab-headers" id="sdk-tabs">
+              <button class="sdk-tab-btn active" data-sdk="js">JavaScript</button>
+              <button class="sdk-tab-btn" data-sdk="ts">TypeScript</button>
+              <button class="sdk-tab-btn" data-sdk="py">Python</button>
+              <button class="sdk-tab-btn" data-sdk="curl">cURL</button>
+            </div>
+            <div class="sdk-displays">
+              <pre id="sdk-code-display" class="code-display-sm"><code>// Select SDK</code></pre>
+            </div>
+            <button id="btn-sdk-copy" class="btn secondary btn-sm" style="margin-top: 6px; width: 100%;">Copy Snippet</button>
+          </div>
+
+          <div class="detail-section">
+            <h4>Mock Server Code</h4>
+            <p class="section-desc">Generate mock express router handler mock structures based on mapped schemas.</p>
+            <pre id="mock-code-display" class="code-display-sm"><code>// Mock structure</code></pre>
+            <button id="btn-mock-copy" class="btn secondary btn-sm" style="margin-top: 6px; width: 100%;">Copy Mock Handler</button>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <script src="panel.js"></script>
+</body>
+</html>
